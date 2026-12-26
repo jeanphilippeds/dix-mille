@@ -1,11 +1,12 @@
 export const STEPS = [100, 500, 1000]
 const CHECKPOINT = 2500
 
-export function newGame(names, goal = 10000) {
+export function newGame(names, goal = 10000, zeroPenalty = true) {
   if (![5000, 10000].includes(goal)) throw new RangeError('Objectif invalide')
   if (names.length < 1 || names.length > 6) throw new RangeError('1 à 6 joueurs')
   return {
     goal,
+    zeroPenalty,
     players: names.map(name => ({ name, score: 0 })),
     active: 0,
     draft: [],
@@ -27,6 +28,8 @@ export function add(game, points) {
 
 // L’historique suffit pour retrouver la série après une annulation ou un rechargement.
 export function zeroStreak(game, index) {
+  // Les parties sauvegardées avant l’ajout de l’option gardent la règle active.
+  if (game.zeroPenalty === false) return 0
   let count = 0
   for (let i = game.turns.length - 1; i >= 0; i--) {
     const turn = game.turns[i]

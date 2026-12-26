@@ -171,3 +171,36 @@ test('annuler une égalité enregistrée avant la règle des trois zéros', () =
   undo(game)
   assert.deepEqual(scores(game), [0, 500])
 })
+
+test('pénalité active par défaut et dans les anciennes sauvegardes', () => {
+  const game = newGame(['A'])
+  assert.equal(game.zeroPenalty, true)
+  game.players[0].score = 3500
+  validate(game)
+  validate(game)
+  delete game.zeroPenalty
+  assert.equal(zeroStreak(game, 0), 2)
+  validate(game)
+  assert.deepEqual(scores(game), [2500])
+})
+
+for (const goal of [5000, 10000]) {
+  test('sans pénalité en ' + goal + ', les zéros sont ignorés et les égalités restent actives', () => {
+    const game = newGame(['A', 'B'], goal, false)
+    game.players[0].score = 3000
+    game.players[1].score = 2500
+    const saved = JSON.parse(JSON.stringify(game))
+    for (let turn = 0; turn < 6; turn++) {
+      validate(saved)
+      assert.equal(zeroStreak(saved, turn % 2), 0)
+      assert.deepEqual(saved.turns.at(-1).drops, [])
+    }
+    assert.deepEqual(scores(saved), [3000, 2500])
+    undo(saved)
+    add(saved, 500)
+    validate(saved)
+    assert.deepEqual(scores(saved), [2500, 3000])
+    undo(saved)
+    assert.deepEqual(scores(saved), [3000, 2500])
+  })
+}
