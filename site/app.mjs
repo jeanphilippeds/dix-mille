@@ -47,6 +47,8 @@ function renderPad() {
 function render() {
   stopConfetti()
   const champion = winner(game)
+  $('#zero-rule').hidden = game.zeroPenalty === false
+  $('#zero-rule-off').hidden = !$('#zero-rule').hidden
   $('.goal strong').textContent = format(game.goal) + ' pts'
   $('.goal').setAttribute('aria-label', 'Objectif de ' + format(game.goal) + ' points, configurer une nouvelle partie')
   const rows = game.players.map((player, index) => {
@@ -116,7 +118,10 @@ function configure(mode, index = game.players.length) {
   $('#warning').hidden = !fresh || (!game.turns.length && !game.draft.length)
   $('#setup .primary').textContent = fresh ? 'Commencer' : editing ? 'Enregistrer' : 'Ajouter'
   $('fieldset').hidden = !fresh
-  $('#setup form').elements.goal.value = String(game.goal)
+  $('.penalty-option').hidden = !fresh
+  const options = $('#setup form').elements
+  options.goal.value = String(game.goal)
+  options.zeroPenalty.checked = options.zeroPenalty.defaultChecked
   const fields = $('#names')
   fields.replaceChildren()
 
@@ -171,7 +176,7 @@ function configure(mode, index = game.players.length) {
   $('#setup form').onsubmit = event => {
     event.preventDefault()
     const names = Array.from(fields.querySelectorAll('input'), input => input.value.trim() || input.placeholder)
-    if (fresh) game = newGame(names, Number(event.currentTarget.elements.goal.value))
+    if (fresh) game = newGame(names, Number(options.goal.value), options.zeroPenalty.checked)
     else if (editing) game.players[index].name = names[0]
     else game.players.push({ name: names[0], score: 0 })
     setup.close()

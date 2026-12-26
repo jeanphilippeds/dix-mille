@@ -90,7 +90,8 @@
     <p>Le premier joueur à atteindre ou dépasser l’objectif gagne. Choisissez <b>5 000</b> ou <b>10 000 points</b> dans « Nouvelle partie ».</p>
     <p>Sélectionnez un joueur, additionnez ses points, puis validez. Le tour passe au suivant. Si le joueur ne marque rien, choisissez « Passer ».</p>
     <p><b>Égalité</b> — Si vous tombez exactement sur le score d’un autre joueur, il redescend au palier précédent parmi 0, 2 500, 5 000 et 7 500. En partie courte, les seuls paliers de repli sont 0 et 2 500.</p>
-    <p><b>Trois zéros de suite</b> — Si vous passez trois de vos tours consécutifs, vous redescendez au palier précédent. Votre série repart à zéro après la pénalité ou dès que vous marquez des points.</p>
+    <p id="zero-rule"><b>Trois zéros de suite</b> — Si vous passez trois de vos tours consécutifs, vous redescendez au palier précédent. Votre série repart à zéro après la pénalité ou dès que vous marquez des points.</p>
+    <p id="zero-rule-off" hidden>La pénalité après trois zéros est désactivée pour cette partie.</p>
     <p><b>Annuler</b> retire le dernier ajout. Si la saisie est vide, le tour précédent est rouvert avec ses points modifiables. Utilisez aussi Ctrl+Z ou ⌘Z.</p>
   </dialog>
   <dialog id="setup" aria-labelledby="setup-title">
@@ -103,6 +104,10 @@
         <label><input type="radio" name="goal" value="5000">5 000 pts</label>
         <label><input type="radio" name="goal" value="10000">10 000 pts</label>
       </fieldset>
+      <label class="penalty-option">
+        <input type="checkbox" name="zeroPenalty" checked>
+        Pénalité après trois zéros consécutifs
+      </label>
       <div id="names"></div>
       <button type="button" id="more"><svg><use href="#plus"/></svg>Ajouter un joueur</button>
       <button class="primary" type="submit"></button>
