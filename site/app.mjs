@@ -1,4 +1,4 @@
-import { add, newGame, pending, undo, validate, winner } from './game.mjs'
+import { add, newGame, pending, undo, validate, winner, zeroStreak } from './game.mjs'
 import { celebrate, stopConfetti } from './confetti.mjs'
 
 const $ = selector => document.querySelector(selector)
@@ -55,6 +55,8 @@ function render() {
     row.classList.toggle('active', active)
     row.querySelector('.avatar use').setAttribute('href', 'players.svg#p' + index)
     row.querySelector('.name').textContent = player.name
+    const zeros = zeroStreak(game, index)
+    if (zeros) row.querySelector('.zeros').textContent = zeros === 1 ? '1 zéro' : '2 zéros'
     row.querySelector('.score b').textContent = format(player.score)
     row.querySelector('.track span').style.width = Math.min(100, player.score / game.goal * 100) + '%'
     const select = row.querySelector('.select')
@@ -74,13 +76,17 @@ function render() {
   $('#add-player').hidden = !!champion || game.players.length >= 6
   $('#count').textContent = game.turns.length
   const last = game.turns.at(-1)
-  $('#notice').textContent = last?.drops.map(dropMessage).join(' ') || ''
+  $('#notice').textContent = last ? dropMessage(last) : ''
   if ($('details').open) renderHistory()
   renderPad()
 }
 
-function dropMessage({ index, to }) {
-  return game.players[index].name + ' redescend à ' + format(to) + ' pts.'
+function dropMessage(turn) {
+  return turn.drops.map(({ index, from, to }) => {
+    const reason = turn.points === 0 ? 'Après trois zéros consécutifs, ' : ''
+    const result = from === 0 ? ' reste à 0 pt.' : ' redescend à ' + format(to) + ' pts.'
+    return reason + game.players[index].name + result
+  }).join(' ')
 }
 
 function renderHistory() {
@@ -96,7 +102,7 @@ function renderHistory() {
     item.append(name, action, format(turn.score) + ' pts')
     if (turn.drops.length) {
       const info = document.createElement('small')
-      info.textContent = turn.drops.map(dropMessage).join(' ')
+      info.textContent = dropMessage(turn)
       item.append(info)
     }
     list.append(item)

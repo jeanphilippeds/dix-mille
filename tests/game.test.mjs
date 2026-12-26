@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { add, newGame, pending, undo, validate, winner } from '../site/game.mjs'
+import { add, newGame, pending, undo, validate, winner, zeroStreak } from '../site/game.mjs'
 
 const scores = game => game.players.map(player => player.score)
 
@@ -47,7 +47,7 @@ for (const [score, target] of [[100, 0], [2500, 0], [2600, 2500], [5000, 2500],
   })
 }
 
-test('pas de pénalité en dépassant, en passant ou par ricochet', () => {
+test('pas de pénalité en dépassant, au premier zéro ou par ricochet', () => {
   const game = newGame(['A', 'B', 'C'])
   game.players[1].score = 2600
   game.players[2].score = 2500
@@ -100,4 +100,74 @@ test('partie courte, palier à 2 500 et victoire à 5 000 ou plus', () => {
   add(game, 100)
   validate(game)
   assert.equal(winner(game).score, 5100)
+})
+
+test('les trois zéros se comptent par joueur, sans pénalité en cascade', () => {
+  const game = newGame(['A', 'B', 'C'])
+  game.players[0].score = 6700
+  game.players[2].score = 5000
+  for (let round = 1; round <= 2; round++) {
+    validate(game)
+    add(game, 100)
+    validate(game)
+    validate(game)
+    assert.equal(zeroStreak(game, 0), round)
+    assert.equal(zeroStreak(game, 1), 0)
+    assert.equal(zeroStreak(game, 2), round)
+    assert.deepEqual(scores(game), [6700, round * 100, 5000])
+  }
+  const before = structuredClone(game)
+  validate(game)
+  assert.deepEqual(scores(game), [5000, 200, 5000])
+  assert.equal(zeroStreak(game, 0), 0)
+  assert.equal(zeroStreak(game, 2), 2)
+  assert.equal(game.turns.at(-1).score, 5000)
+  assert.deepEqual(game.turns.at(-1).drops, [{ index: 0, from: 6700, to: 5000 }])
+  const restored = JSON.parse(JSON.stringify(game))
+  undo(restored)
+  assert.deepEqual(restored, before)
+  assert.equal(zeroStreak(restored, 0), 2)
+})
+
+test('marquer interrompt la série, annuler la validation la rétablit', () => {
+  const game = newGame(['A'], 5000)
+  game.players[0].score = 3500
+  validate(game)
+  validate(game)
+  add(game, 100)
+  assert.equal(zeroStreak(game, 0), 2)
+  validate(game)
+  assert.equal(zeroStreak(game, 0), 0)
+  undo(game)
+  assert.equal(zeroStreak(game, 0), 2)
+  validate(game)
+  validate(game)
+  validate(game)
+  assert.deepEqual(scores(game), [3600])
+  validate(game)
+  assert.deepEqual(scores(game), [2500])
+})
+
+test('une chute par série de trois zéros, même sur un palier, sans score négatif', () => {
+  const game = newGame(['A'])
+  game.players[0].score = 7500
+  for (const target of [5000, 2500, 0, 0]) {
+    const start = game.players[0].score
+    validate(game)
+    validate(game)
+    assert.equal(game.players[0].score, start)
+    validate(game)
+    assert.equal(game.players[0].score, target)
+    assert.equal(zeroStreak(game, 0), 0)
+  }
+})
+
+test('annuler une égalité enregistrée avant la règle des trois zéros', () => {
+  const game = newGame(['A', 'B'])
+  game.players[1].score = 500
+  add(game, 500)
+  validate(game)
+  delete game.turns[0].drops[0].from
+  undo(game)
+  assert.deepEqual(scores(game), [0, 500])
 })
