@@ -25,21 +25,42 @@ export function add(game, points) {
   if (!winner(game) && STEPS.includes(points)) game.draft.push(points)
 }
 
+// L’historique suffit pour retrouver la série après une annulation ou un rechargement.
+export function zeroStreak(game, index) {
+  let count = 0
+  for (let i = game.turns.length - 1; i >= 0; i--) {
+    const turn = game.turns[i]
+    if (turn.active !== index) continue
+    if (turn.points > 0) break
+    count++
+  }
+  return count % 3
+}
+
 export function validate(game) {
   if (winner(game)) return
   const { active, players, draft } = game
   const points = pending(game)
-  const score = players[active].score + points
   const drops = []
 
-  players.forEach((player, index) => {
-    if (points > 0 && index !== active && player.score === score) {
-      // Même sur un palier, on redescend au palier strictement inférieur.
-      player.score = Math.floor((score - 1) / CHECKPOINT) * CHECKPOINT
-      drops.push({ index, to: player.score })
-    }
-  })
-  players[active].score = score
+  function drop(index) {
+    const from = players[index].score
+    // Même sur un palier, on redescend au palier strictement inférieur.
+    const to = Math.max(0, Math.floor((from - 1) / CHECKPOINT) * CHECKPOINT)
+    players[index].score = to
+    drops.push({ index, from, to })
+  }
+
+  if (points > 0) {
+    players[active].score += points
+    players.forEach((player, index) => {
+      if (index !== active && player.score === players[active].score) drop(index)
+    })
+  } else if (zeroStreak(game, active) === 2) {
+    drop(active)
+  }
+
+  const score = players[active].score
   game.turns.push({ active, draft, points, score, drops })
   game.draft = []
   if (score < game.goal) game.active = (active + 1) % players.length
@@ -55,5 +76,6 @@ export function undo(game) {
   game.active = turn.active
   game.draft = turn.draft
   game.players[turn.active].score -= turn.points
-  for (const drop of turn.drops) game.players[drop.index].score = turn.score
+  // Les anciennes sauvegardes ne contiennent que des égalités, sans champ « from ».
+  for (const drop of turn.drops) game.players[drop.index].score = drop.from ?? turn.score
 }

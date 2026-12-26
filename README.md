@@ -12,6 +12,7 @@ La partie reste sur l’appareil, dans le stockage local du navigateur.
 - Le tour passe au joueur suivant. Touchez un joueur pour changer la cible de la saisie ou **Passer** pour jouer un tour à zéro.
 - **Annuler**, **Ctrl+Z** ou **⌘Z** retire le dernier ajout. Quand la saisie est vide, cela rouvre le dernier tour, rétablit les scores et permet de corriger les points.
 - Une égalité exacte fait redescendre les joueurs rattrapés au palier strictement inférieur (0, 2 500, 5 000 ou 7 500). Par exemple, à 5 000 on revient à 2 500. Aucun effet en cascade.
+- Si un joueur passe trois de ses tours de suite, il redescend au palier précédent. Sa série repart à zéro après la pénalité ou dès qu’il marque des points. Les tours des autres joueurs ne changent pas sa série.
 - Le premier joueur qui atteint ou dépasse l’objectif gagne.
 
 ## Développement

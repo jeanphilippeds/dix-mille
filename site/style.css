@@ -120,7 +120,17 @@ h2 { font-size: 24px; letter-spacing: -.5px; font-weight: 700 }
   stroke: none;
   fill: initial;
 }
+.identity { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0 }
 .name { font-size: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.zeros:empty { display: none }
+.zeros {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 8px;
+  color: var(--gold);
+  background: #092e2999;
+  font-size: 12px;
+}
 .score { font-weight: 500; color: var(--muted); font-size: 15px }
 .score b { color: var(--paper); font-size: 28px; line-height: 1.15; font-weight: 750 }
 .active .score b { color: var(--gold) }
