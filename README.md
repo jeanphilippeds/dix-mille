@@ -1,0 +1,28 @@
+# Dix Mille
+
+[Ouvrir le compteur](https://jeanphilippeds.github.io/dix-mille/)
+
+Un compteur de points pour 1 à 6 joueurs. Tout fonctionne dans le navigateur.
+La partie reste sur l’appareil, dans le stockage local du navigateur.
+
+## Jouer
+
+- Ouvrez **Nouvelle partie**, choisissez 5 000 ou 10 000 points et renseignez les prénoms.
+- Pour marquer 1 700 points, appuyez sur **+1 000**, **+500**, **+100**, **+100**, puis **Valider**.
+- Le tour passe au joueur suivant. Touchez un joueur pour changer la cible de la saisie ou **Passer** pour jouer un tour à zéro.
+- **Annuler**, **Ctrl+Z** ou **⌘Z** retire le dernier ajout. Quand la saisie est vide, cela rouvre le dernier tour, rétablit les scores et permet de corriger les points.
+- Une égalité exacte fait redescendre les joueurs rattrapés au palier strictement inférieur (0, 2 500, 5 000 ou 7 500). Par exemple, à 5 000 on revient à 2 500. Aucun effet en cascade.
+- Le premier joueur qui atteint ou dépasse l’objectif gagne.
+
+## Développement
+
+Servez le dossier `site` avec un serveur HTTP statique, par exemple
+`python3 -m http.server 8000 --directory site --bind 127.0.0.1`, puis ouvrez
+<http://127.0.0.1:8000/>. Aucune compilation ni dépendance à installer.
+
+Lancez les tests avec `node --test` (Node.js 24).
+GitHub Actions les exécute sur les pull requests et publie le contenu de
+`site` sur GitHub Pages après chaque mise à jour de `main`.
+
+Les polices Outfit et Fugaz One sont servies localement sous licence SIL OFL.
+Les licences figurent dans `site/fonts`.

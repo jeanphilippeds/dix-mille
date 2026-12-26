@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103d33">
+  <title>Dix Mille — Compteur de points</title>
+  <link rel="icon" href="dice.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 3h.01"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m3 21 5-1 13-13a3 3 0 0 0-4-4L4 16zM14 6l4 4"/></symbol>
+    <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zm0 2H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-4 1h8"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 10-11"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M4 10h10q7 0 7 6v3"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6m8-12v12"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <main>
+    <header>
+      <h1><img src="dice.svg" alt="">Dix <span>Mille</span></h1>
+      <nav>
+        <button id="rules" aria-label="Règles"><svg><use href="#help"/></svg><span>Règles</span></button>
+        <button id="new"><svg><use href="#plus"/></svg>Nouvelle partie</button>
+      </nav>
+    </header>
+
+    <div class="board">
+      <section class="scores" aria-label="Tableau des scores">
+        <div class="heading">
+          <h2>Joueurs</h2>
+          <button class="goal" aria-label="Choisir l’objectif"><svg><use href="#cup"/></svg>Objectif <strong>10 000 pts</strong><svg><use href="#down"/></svg></button>
+        </div>
+        <div id="players"></div>
+        <template id="player">
+          <div class="player">
+            <button class="select">
+              <svg class="avatar" aria-hidden="true"><use/></svg>
+              <span class="name"></span>
+              <span class="score"><b></b> pts</span>
+              <span class="track"><span></span></span>
+            </button>
+            <button class="edit"><svg><use href="#pen"/></svg></button>
+          </div>
+        </template>
+        <button id="add-player"><svg><use href="#plus"/></svg>Ajouter un joueur</button>
+      </section>
+
+      <section class="pad" aria-label="Saisie des points">
+        <div id="turn">
+          <h2>Tour de <span id="current"></span></h2>
+          <output id="points">+0</output>
+          <div class="steps">
+            <button data-add="100">+100</button>
+            <button data-add="500">+500</button>
+            <button data-add="1000">+1 000</button>
+          </div>
+          <button class="primary" id="validate"><svg><use href="#check"/></svg>Valider</button>
+        </div>
+        <div id="victory" hidden>
+          <svg><use href="#cup"/></svg>
+          <h2></h2>
+          <p></p>
+          <button class="primary">Nouvelle partie</button>
+        </div>
+        <div class="tools">
+          <button id="undo"><svg><use href="#back"/></svg>Annuler <kbd>Ctrl Z</kbd></button>
+          <button id="skip">Passer <svg><use href="#next"/></svg></button>
+        </div>
+      </section>
+    </div>
+
+    <p id="notice" role="status"></p>
+    <details>
+      <summary><svg><use href="#clock"/></svg>Historique <span id="count"></span><svg><use href="#down"/></svg></summary>
+      <ol id="history" reversed></ol>
+    </details>
+    <p id="storage" hidden>Stockage indisponible. Gardez cette page ouverte pour conserver la partie.</p>
+  </main>
+
+  <dialog id="instructions" aria-labelledby="rules-title">
+    <button class="close" aria-label="Fermer"><svg><use href="#cross"/></svg></button>
+    <h2 id="rules-title">Règles du jeu</h2>
+    <p>Le premier joueur à atteindre ou dépasser l’objectif gagne. Choisissez <b>5 000</b> ou <b>10 000 points</b> dans « Nouvelle partie ».</p>
+    <p>Sélectionnez un joueur, additionnez ses points, puis validez. Le tour passe au suivant. Si le joueur ne marque rien, choisissez « Passer ».</p>
+    <p><b>Égalité</b> — Si vous tombez exactement sur le score d’un autre joueur, il redescend au palier précédent parmi 0, 2 500, 5 000 et 7 500. En partie courte, les seuls paliers de repli sont 0 et 2 500.</p>
+    <p><b>Annuler</b> retire le dernier ajout. Si la saisie est vide, le tour précédent est rouvert avec ses points modifiables. Utilisez aussi Ctrl+Z ou ⌘Z.</p>
+  </dialog>
+  <dialog id="setup" aria-labelledby="setup-title">
+    <button class="close" aria-label="Fermer"><svg><use href="#cross"/></svg></button>
+    <form>
+      <h2 id="setup-title"></h2>
+      <p id="warning">Les scores et l’historique seront remis à zéro.</p>
+      <fieldset>
+        <legend>Objectif de la partie</legend>
+        <label><input type="radio" name="goal" value="5000">5 000 pts</label>
+        <label><input type="radio" name="goal" value="10000">10 000 pts</label>
+      </fieldset>
+      <div id="names"></div>
+      <button type="button" id="more"><svg><use href="#plus"/></svg>Ajouter un joueur</button>
+      <button class="primary" type="submit"></button>
+    </form>
+  </dialog>
+</body>
+</html>
