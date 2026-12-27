@@ -40,16 +40,24 @@ export function zeroStreak(game, index) {
   return count % 3
 }
 
+function previousCheckpoint(score) {
+  // Même sur un palier, on redescend au palier strictement inférieur.
+  return Math.max(0, Math.floor((score - 1) / CHECKPOINT) * CHECKPOINT)
+}
+
+export function zeroPenaltyTarget(game) {
+  if (game.draft.length || zeroStreak(game, game.active) !== 2) return null
+  return previousCheckpoint(game.players[game.active].score)
+}
+
 export function validate(game) {
   if (winner(game)) return
   const { active, players, draft } = game
   const points = pending(game)
   const drops = []
 
-  function drop(index) {
+  function drop(index, to) {
     const from = players[index].score
-    // Même sur un palier, on redescend au palier strictement inférieur.
-    const to = Math.max(0, Math.floor((from - 1) / CHECKPOINT) * CHECKPOINT)
     players[index].score = to
     drops.push({ index, from, to })
   }
@@ -57,10 +65,13 @@ export function validate(game) {
   if (points > 0) {
     players[active].score += points
     players.forEach((player, index) => {
-      if (index !== active && player.score === players[active].score) drop(index)
+      if (index !== active && player.score === players[active].score) {
+        drop(index, previousCheckpoint(player.score))
+      }
     })
-  } else if (zeroStreak(game, active) === 2) {
-    drop(active)
+  } else {
+    const target = zeroPenaltyTarget(game)
+    if (target !== null) drop(active, target)
   }
 
   const score = players[active].score

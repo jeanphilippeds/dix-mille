@@ -206,6 +206,17 @@ output {
 .tools { margin-top: 19px; color: #39574e }
 .tools button { min-height: 44px; font-weight: 550; font-size: 15px; gap: 6px }
 .tools button:disabled { opacity: .55 }
+#zero-warning:empty { display: none }
+#zero-warning {
+  margin: 4px 0 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: #773a08;
+  background: #ffe6ac;
+  font-weight: 600;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 kbd { font: 500 12px Outfit, sans-serif; border: 1px solid; padding: 1px 5px; border-radius: 5px }
 #victory { min-height: 304px; display: grid; align-content: center; gap: 15px }
 #victory svg { margin: auto; font-size: 50px; color: #d59b23 }

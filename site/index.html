@@ -71,8 +71,9 @@
         </div>
         <div class="tools">
           <button id="undo"><svg><use href="#back"/></svg>Annuler <kbd>Ctrl Z</kbd></button>
-          <button id="skip">Passer <svg><use href="#next"/></svg></button>
+          <button id="skip" aria-describedby="zero-warning">Passer <svg><use href="#next"/></svg></button>
         </div>
+        <p id="zero-warning" role="status"></p>
       </section>
     </div>
 

@@ -1,4 +1,4 @@
-import { add, newGame, pending, undo, validate, winner, zeroStreak } from './game.mjs'
+import { add, newGame, pending, undo, validate, winner, zeroPenaltyTarget, zeroStreak } from './game.mjs'
 import { celebrate, stopConfetti } from './confetti.mjs'
 
 const $ = selector => document.querySelector(selector)
@@ -35,7 +35,11 @@ function renderPad() {
     $('#victory h2').textContent = champion.name + ' remporte la partie !'
     $('#victory p').textContent = format(champion.score) + ' pts'
   }
-  $('#current').textContent = game.players[game.active].name
+  const player = game.players[game.active]
+  $('#current').textContent = player.name
+  const target = zeroPenaltyTarget(game)
+  $('#zero-warning').textContent = target === null ? '' :
+    `Attention, si ${player.name} fait 0, son score descend à ${format(target)} ${target === 0 ? 'pt' : 'pts'}.`
   $('#points').textContent = '+' + format(amount)
   $('#validate').disabled = !amount
   $('#skip').hidden = !!champion
@@ -78,7 +82,7 @@ function render() {
   $('#add-player').hidden = !!champion || game.players.length >= 6
   $('#count').textContent = game.turns.length
   const last = game.turns.at(-1)
-  $('#notice').textContent = last ? dropMessage(last) : ''
+  $('#notice').textContent = last?.points ? dropMessage(last) : ''
   if ($('details').open) renderHistory()
   renderPad()
 }
