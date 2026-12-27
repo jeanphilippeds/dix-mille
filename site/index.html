@@ -14,6 +14,7 @@
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 3h.01"/></symbol>
     <symbol id="pen" viewBox="0 0 24 24"><path d="m3 21 5-1 13-13a3 3 0 0 0-4-4L4 16zM14 6l4 4"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
     <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zm0 2H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-4 1h8"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 10-11"/></symbol>
     <symbol id="back" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M4 10h10q7 0 7 6v3"/></symbol>
@@ -98,7 +99,8 @@
     <p><b>Égalité</b> — Si vous tombez exactement sur le score d’un autre joueur, il redescend au palier précédent parmi 0, 2 500, 5 000 et 7 500. En partie courte, les seuls paliers de repli sont 0 et 2 500.</p>
     <p id="zero-rule"><b>Trois zéros de suite</b> — Si vous passez trois de vos tours consécutifs, vous redescendez au palier précédent. Votre série repart à zéro après la pénalité ou dès que vous marquez des points.</p>
     <p id="zero-rule-off" hidden>La pénalité après trois zéros est désactivée pour cette partie.</p>
-    <p><b>Annuler</b> retire le dernier ajout. Si la saisie est vide, le tour précédent est rouvert avec ses points modifiables. Utilisez aussi Ctrl+Z ou ⌘Z.</p>
+    <p>Le crayon permet de corriger un score ou de supprimer un joueur. Une correction ne consomme aucun tour et ne pénalise pas les autres joueurs.</p>
+    <p><b>Annuler</b> revient sur la dernière action, y compris une correction de score ou une suppression. Annuler une validation rouvre le tour avec ses points modifiables. Utilisez aussi Ctrl+Z ou ⌘Z.</p>
   </dialog>
   <dialog id="setup" aria-labelledby="setup-title">
     <button class="close" aria-label="Fermer"><svg><use href="#cross"/></svg></button>
@@ -115,9 +117,23 @@
         Pénalité après trois zéros consécutifs
       </label>
       <div id="names"></div>
+      <label id="score-field" hidden>
+        Score total
+        <input type="number" name="score" min="0" step="1" inputmode="numeric" required disabled>
+        <small>Le tour et les points en attente sont conservés.</small>
+      </label>
       <button type="button" id="more"><svg><use href="#plus"/></svg>Ajouter un joueur</button>
       <button class="primary" type="submit"></button>
+      <button type="button" id="remove" hidden><svg><use href="#trash"/></svg>Supprimer le joueur</button>
     </form>
+  </dialog>
+  <dialog id="removal" aria-labelledby="removal-title">
+    <h2 id="removal-title">Supprimer le joueur ?</h2>
+    <p id="removal-text"></p>
+    <div>
+      <button id="cancel-remove" autofocus>Annuler</button>
+      <button id="confirm-remove">Supprimer</button>
+    </div>
   </dialog>
 </body>
 </html>

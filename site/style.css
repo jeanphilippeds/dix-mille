@@ -255,8 +255,16 @@ dialog p { margin-top: 16px; line-height: 1.5 }
 .close { position: absolute; right: 12px; top: 17px; width: 48px; height: 48px }
 #names { margin: 20px 0 }
 .field { gap: 10px; margin-bottom: 12px }
-.field input { width: 100%; min-width: 0; padding: 11px; border: 1px solid #bec7be; border-radius: 10px; background: white }
+.field input, #score-field input { width: 100%; min-width: 0; padding: 11px; border: 1px solid #bec7be; border-radius: 10px; background: white }
 .field .avatar, .field button { width: 40px; height: 40px; flex: none }
+#score-field { display: grid; gap: 7px; margin-bottom: 20px; font-weight: 650 }
+#score-field input { font-size: 20px }
+#score-field small { font-size: 14px; font-weight: 450; color: #476058 }
+#remove { color: #a33029; min-height: 44px; margin: 16px auto -8px }
+#removal p { overflow-wrap: anywhere }
+#removal div { display: flex; gap: 12px; margin-top: 24px }
+#removal button { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid #c5c6b7 }
+#confirm-remove { background: #a33029; color: white; border: 0 }
 #more { margin: 0 auto 15px; min-height: 40px }
 @media (hover: hover) {
   #rules:hover, .edit:hover, #add-player:hover { color: var(--gold) }
