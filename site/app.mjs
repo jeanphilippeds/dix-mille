@@ -1,4 +1,4 @@
-import { add, newGame, pending, undo, validate, winner, zeroPenaltyTarget, zeroStreak } from './game.mjs'
+import { add, addPlayer, correctScore, newGame, nextAvatar, pending, playing, removePlayer, undo, validate, winner, zeroPenaltyTarget, zeroStreak } from './game.mjs'
 import { celebrate, stopConfetti } from './confetti.mjs'
 
 const $ = selector => document.querySelector(selector)
@@ -37,7 +37,7 @@ function renderPad() {
   }
   const player = game.players[game.active]
   $('#current').textContent = player.name
-  const target = zeroPenaltyTarget(game)
+  const target = champion ? null : zeroPenaltyTarget(game)
   $('#zero-warning').textContent = target === null ? '' :
     `Attention, si ${player.name} fait 0, son score descend à ${format(target)} ${target === 0 ? 'pt' : 'pts'}.`
   $('#points').textContent = '+' + format(amount)
@@ -55,11 +55,12 @@ function render() {
   $('#zero-rule-off').hidden = !$('#zero-rule').hidden
   $('.goal strong').textContent = format(game.goal) + ' pts'
   $('.goal').setAttribute('aria-label', 'Objectif de ' + format(game.goal) + ' points, configurer une nouvelle partie')
-  const rows = game.players.map((player, index) => {
+  const rows = playing(game).map(index => {
+    const player = game.players[index]
     const row = $('#player').content.firstElementChild.cloneNode(true)
-    const active = index === game.active
+    const active = champion ? champion === player : index === game.active
     row.classList.toggle('active', active)
-    row.querySelector('.avatar use').setAttribute('href', 'players.svg#p' + index)
+    row.querySelector('.avatar use').setAttribute('href', 'players.svg#p' + (player.avatar ?? index))
     row.querySelector('.name').textContent = player.name
     const zeros = zeroStreak(game, index)
     if (zeros) row.querySelector('.zeros').textContent = zeros === 1 ? '1 zéro' : '2 zéros'
@@ -79,7 +80,7 @@ function render() {
     return row
   })
   $('#players').replaceChildren(...rows)
-  $('#add-player').hidden = !!champion || game.players.length >= 6
+  $('#add-player').hidden = !!champion || rows.length >= 6
   $('#count').textContent = game.turns.length
   const last = game.turns.at(-1)
   $('#notice').textContent = last?.points ? dropMessage(last) : ''
@@ -102,11 +103,19 @@ function renderHistory() {
   for (const turn of [...game.turns].reverse()) {
     const item = document.createElement('li')
     const name = document.createElement('span')
-    name.textContent = game.players[turn.active].name
+    name.textContent = game.players[turn.index ?? turn.active].name
     const action = document.createElement('strong')
-    action.textContent = turn.points ? '+' + format(turn.points) : 'Passe'
-    item.append(name, action, format(turn.score) + ' pts')
-    if (turn.drops.length) {
+    item.append(name, action)
+    if (turn.type === 'score') {
+      action.textContent = 'Correction'
+      item.append(format(turn.from) + ' → ' + format(turn.score) + ' pts')
+    } else if (turn.type) {
+      action.textContent = turn.type === 'remove' ? 'Suppression' : 'Ajout'
+    } else {
+      action.textContent = turn.points ? '+' + format(turn.points) : 'Passe'
+      item.append(format(turn.score) + ' pts')
+    }
+    if (turn.drops?.length) {
       const info = document.createElement('small')
       info.textContent = dropMessage(turn)
       item.append(info)
@@ -115,9 +124,11 @@ function renderHistory() {
   }
 }
 
-function configure(mode, index = game.players.length) {
+function configure(mode, index) {
   const fresh = mode === 'new'
   const editing = mode === 'edit'
+  const indices = playing(game)
+  const player = game.players[index]
   $('#setup-title').textContent = fresh ? 'Nouvelle partie' : editing ? 'Modifier le joueur' : 'Ajouter un joueur'
   $('#warning').hidden = !fresh || (!game.turns.length && !game.draft.length)
   $('#setup .primary').textContent = fresh ? 'Commencer' : editing ? 'Enregistrer' : 'Ajouter'
@@ -126,25 +137,35 @@ function configure(mode, index = game.players.length) {
   const options = $('#setup form').elements
   options.goal.value = String(game.goal)
   options.zeroPenalty.checked = options.zeroPenalty.defaultChecked
+  $('#score-field').hidden = !editing
+  options.score.disabled = !editing
+  $('#remove').hidden = !editing || indices.length === 1
+  if (editing) {
+    const champion = winner(game)
+    options.score.value = player.score
+    options.score.max = champion && champion !== player ? game.goal - 1 : Number.MAX_SAFE_INTEGER
+    options.score.onfocus = () => options.score.select()
+    $('#remove').onclick = () => confirmRemoval(index)
+  }
   const fields = $('#names')
   fields.replaceChildren()
 
   function refreshFields() {
     $('#more').hidden = !fresh || fields.children.length >= 6
     Array.from(fields.children).forEach((field, i) => {
-      const number = fresh ? i : index
+      const number = fresh ? i : editing ? indices.indexOf(index) : indices.length
       const input = field.querySelector('input')
       let suffix = number + 1
       if (!fresh && !editing) {
-        while (game.players.some(player => player.name === 'Joueur ' + suffix)) suffix++
+        while (indices.some(id => game.players[id].name === 'Joueur ' + suffix)) suffix++
       }
       input.placeholder = 'Joueur ' + suffix
       input.setAttribute('aria-label', 'Nom du joueur ' + (number + 1))
-      field.querySelector('use').setAttribute('href', 'players.svg#p' + number)
+      const avatar = fresh ? i : editing ? player.avatar ?? index : nextAvatar(game)
+      field.querySelector('use').setAttribute('href', 'players.svg#p' + avatar)
       const remove = field.querySelector('button')
       remove.setAttribute('aria-label', 'Retirer le joueur ' + (number + 1))
-      remove.hidden = fresh ? fields.children.length === 1 :
-        !editing || game.players.length === 1 || game.turns.length > 0
+      remove.hidden = !fresh || fields.children.length === 1
     })
   }
 
@@ -158,15 +179,8 @@ function configure(mode, index = game.players.length) {
     input.value = name
     input.onfocus = () => input.select()
     field.querySelector('button').onclick = () => {
-      if (fresh) {
-        field.remove()
-        refreshFields()
-      } else {
-        game.players.splice(index, 1)
-        if (game.active > index || game.active >= game.players.length) game.active--
-        setup.close()
-        render()
-      }
+      field.remove()
+      refreshFields()
     }
     fields.append(field)
     refreshFields()
@@ -174,20 +188,46 @@ function configure(mode, index = game.players.length) {
   }
 
   if (fresh) {
-    game.players.forEach((player, i) => addField(player.name === 'Joueur ' + (i + 1) ? '' : player.name))
-  } else addField(game.players[index]?.name)
+    indices.forEach((id, i) => {
+      const name = game.players[id].name
+      addField(name === 'Joueur ' + (i + 1) ? '' : name)
+    })
+  } else addField(player?.name)
   $('#more').onclick = () => addField()
   $('#setup form').onsubmit = event => {
     event.preventDefault()
     const names = Array.from(fields.querySelectorAll('input'), input => input.value.trim() || input.placeholder)
-    if (fresh) game = newGame(names, Number(options.goal.value), options.zeroPenalty.checked)
-    else if (editing) game.players[index].name = names[0]
-    else game.players.push({ name: names[0], score: 0 })
+    const previousWinner = winner(game)
+    if (fresh) {
+      game = newGame(names, Number(options.goal.value), options.zeroPenalty.checked)
+    } else if (editing) {
+      correctScore(game, index, options.score.valueAsNumber)
+      player.name = names[0]
+    } else {
+      addPlayer(game, names[0])
+    }
     setup.close()
     render()
+    if (!previousWinner && game.goal === 10000 && winner(game)) celebrate()
   }
   setup.showModal()
   fields.querySelector('input').focus()
+}
+
+function confirmRemoval(index) {
+  const dialog = $('#removal')
+  const player = game.players[index]
+  const draft = index === game.active ? pending(game) : 0
+  $('#removal-text').textContent = player.name + ' quittera la partie. Ses tours resteront dans l’historique.' +
+    (draft ? ' Les ' + format(draft) + ' points en attente seront annulés.' : '')
+  $('#cancel-remove').onclick = () => dialog.close()
+  $('#confirm-remove').onclick = () => {
+    removePlayer(game, index)
+    dialog.close()
+    setup.close()
+    render()
+  }
+  dialog.showModal()
 }
 
 for (const button of document.querySelectorAll('[data-add]')) {

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { add, newGame, pending, undo, validate, winner, zeroPenaltyTarget, zeroStreak } from '../site/game.mjs'
+import { add, addPlayer, correctScore, newGame, pending, playing, removePlayer, undo, validate, winner, zeroPenaltyTarget, zeroStreak } from '../site/game.mjs'
 
 const scores = game => game.players.map(player => player.score)
 
@@ -226,3 +226,106 @@ for (const goal of [5000, 10000]) {
     assert.deepEqual(scores(saved), [3000, 2500])
   })
 }
+
+test('corriger le total conserve le tour, les zéros et les autres scores', () => {
+  const game = newGame(['A', 'B'])
+  for (let i = 0; i < 4; i++) validate(game)
+  game.players[1].score = 3500
+  const before = structuredClone(game)
+  correctScore(game, 0, 3500)
+  assert.deepEqual(scores(game), [3500, 3500])
+  assert.equal(game.active, 0)
+  assert.equal(zeroPenaltyTarget(game), 2500)
+  correctScore(game, 0, 3500)
+  undo(game)
+  assert.deepEqual(game, before)
+})
+
+test('correction valide, victoire et reprise après annulation', () => {
+  const game = newGame(['A', 'B'], 5000)
+  for (const score of [NaN, Infinity, -1, 0.1]) {
+    assert.throws(() => correctScore(game, 1, score), RangeError)
+  }
+  correctScore(game, 1, 5050)
+  assert.equal(winner(game).name, 'B')
+  assert.throws(() => correctScore(game, 0, 5000), RangeError)
+  correctScore(game, 1, 0)
+  assert.equal(winner(game), undefined)
+  undo(game)
+  assert.equal(winner(game).name, 'B')
+  removePlayer(game, 1)
+  assert.equal(winner(game), undefined)
+  undo(game)
+  undo(game)
+  assert.deepEqual(game, newGame(['A', 'B'], 5000))
+})
+
+test('Ctrl+Z respecte les incréments avant et après une modification', () => {
+  const game = newGame(['A', 'B'])
+  add(game, 500)
+  const before = structuredClone(game)
+  correctScore(game, 1, 1750)
+  assert.equal(pending(game), 500)
+  add(game, 100)
+  undo(game)
+  assert.equal(pending(game), 500)
+  assert.equal(game.players[1].score, 1750)
+  undo(game)
+  assert.deepEqual(game, before)
+  removePlayer(game, 0)
+  assert.equal(pending(game), 0)
+  assert.equal(game.active, 1)
+  add(game, 1000)
+  undo(game)
+  const restored = JSON.parse(JSON.stringify(game))
+  undo(restored)
+  assert.deepEqual(restored, before)
+})
+
+test('suppression en cours de partie, rotation et annulation après un rattrapage', () => {
+  const game = newGame(['A', 'B', 'C'])
+  add(game, 500)
+  validate(game)
+  add(game, 500)
+  validate(game)
+  add(game, 500)
+  const before = structuredClone(game)
+  removePlayer(game, 1)
+  assert.deepEqual(playing(game), [0, 2])
+  assert.equal(game.active, 2)
+  assert.equal(pending(game), 500)
+  validate(game)
+  assert.equal(game.active, 0)
+  assert.deepEqual(game.turns.at(-1).drops, [])
+  validate(game)
+  assert.equal(game.active, 2)
+  undo(game)
+  undo(game)
+  undo(game)
+  assert.deepEqual(game, before)
+  undo(game)
+  undo(game)
+  assert.deepEqual(scores(game), [500, 0, 0])
+})
+
+test('rotation du dernier au premier, remplaçant indépendant et limites de la table', () => {
+  const game = newGame(['A', 'B', 'C', 'D', 'E', 'F'])
+  addPlayer(game, 'G')
+  assert.equal(game.turns.length, 0)
+  game.active = 5
+  validate(game)
+  game.active = 5
+  removePlayer(game, 5)
+  assert.equal(game.active, 0)
+  addPlayer(game, 'G')
+  assert.equal(playing(game).length, 6)
+  assert.equal(zeroStreak(game, 6), 0)
+  assert.equal(game.players[6].avatar, 5)
+  undo(game)
+  undo(game)
+  assert.equal(zeroStreak(game, 5), 1)
+  for (let i = 0; i < 6; i++) removePlayer(game, i)
+  assert.deepEqual(playing(game), [5])
+  validate(game)
+  assert.equal(game.active, 5)
+})
