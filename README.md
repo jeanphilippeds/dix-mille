@@ -8,7 +8,7 @@ La partie reste sur l’appareil, dans le stockage local du navigateur.
 ## Jouer
 
 - Ouvrez **Nouvelle partie**, choisissez 5 000 ou 10 000 points et renseignez les prénoms.
-- Le bouton **+50** est disponible par défaut. Cochez **Multiples de 100 uniquement** pour le masquer et limiter aussi les corrections de score aux multiples de 100.
+- Les trois options sont activées par défaut. Décochez **Multiples de 100 uniquement** pour afficher le bouton **+50** et autoriser les corrections qui ne sont pas des multiples de 100.
 - Pour marquer 1 700 points, appuyez sur **+1 000**, **+500**, **+100**, **+100**, puis **Valider**.
 - Le tour passe au joueur suivant. Touchez un joueur pour changer la cible de la saisie ou **Passer** pour jouer un tour à zéro.
 - Touchez le crayon à côté du joueur pour modifier son nom ou son **Score total**. La correction conserve le tour, les points en attente et les séries de zéros. Elle ne modifie aucun autre score.
