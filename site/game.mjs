@@ -2,7 +2,7 @@ export const STEPS = [50, 100, 500, 1000]
 const CHECKPOINT = 2500
 
 export function newGame(names, goal = 10000, {
-  zeroPenalty = true, matchPenalty = true, hundredsOnly = false,
+  zeroPenalty = true, matchPenalty = true, hundredsOnly = true,
 } = {}) {
   if (![5000, 10000].includes(goal)) throw new RangeError('Objectif invalide')
   if (names.length < 1 || names.length > 6) throw new RangeError('1 à 6 joueurs')

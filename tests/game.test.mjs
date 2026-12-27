@@ -242,7 +242,8 @@ test('corriger le total conserve le tour, les zéros et les autres scores', () =
 })
 
 test('correction valide, victoire et reprise après annulation', () => {
-  const game = newGame(['A', 'B'], 5000)
+  const game = newGame(['A', 'B'], 5000, { hundredsOnly: false })
+  const initial = structuredClone(game)
   for (const score of [NaN, Infinity, -1, 0.1]) {
     assert.throws(() => correctScore(game, 1, score), RangeError)
   }
@@ -257,11 +258,11 @@ test('correction valide, victoire et reprise après annulation', () => {
   assert.equal(winner(game), undefined)
   undo(game)
   undo(game)
-  assert.deepEqual(game, newGame(['A', 'B'], 5000))
+  assert.deepEqual(game, initial)
 })
 
 test('Ctrl+Z respecte les incréments avant et après une modification', () => {
-  const game = newGame(['A', 'B'])
+  const game = newGame(['A', 'B'], 10000, { hundredsOnly: false })
   add(game, 500)
   const before = structuredClone(game)
   correctScore(game, 1, 1750)
@@ -330,8 +331,17 @@ test('rotation du dernier au premier, remplaçant indépendant et limites de la 
   assert.equal(game.active, 5)
 })
 
-test('le pas de 50 est disponible par défaut et chaque ajout reste annulable', () => {
-  const game = newGame(['A', 'B'])
+test('les trois options sont activées par défaut pour les deux objectifs', () => {
+  for (const goal of [5000, 10000]) {
+    const game = newGame(['A'], goal)
+    assert.equal(game.zeroPenalty, true)
+    assert.equal(game.matchPenalty, true)
+    assert.equal(game.hundredsOnly, true)
+  }
+})
+
+test('décocher les multiples de 100 autorise le pas de 50, annulable', () => {
+  const game = newGame(['A', 'B'], 10000, { hundredsOnly: false })
   assert.equal(game.hundredsOnly, false)
   assert.equal(game.matchPenalty, true)
   for (const step of [1000, 500, 100, 100, 50]) add(game, step)
@@ -346,7 +356,7 @@ test('le pas de 50 est disponible par défaut et chaque ajout reste annulable', 
 for (const goal of [5000, 10000]) {
   for (const matchPenalty of [true, false]) {
     test('égalité à 2 550 en ' + goal + (matchPenalty ? ' avec' : ' sans') + ' pénalité', () => {
-      const game = newGame(['A', 'B'], goal, { matchPenalty })
+      const game = newGame(['A', 'B'], goal, { matchPenalty, hundredsOnly: false })
       correctScore(game, 1, 2550)
       for (const step of [1000, 1000, 500, 50]) add(game, step)
       const restored = JSON.parse(JSON.stringify(game))
@@ -360,7 +370,7 @@ for (const goal of [5000, 10000]) {
 }
 
 test('les multiples de 100 sont imposés sur les ajouts et les corrections', () => {
-  const game = newGame(['A'], 10000, { hundredsOnly: true })
+  const game = newGame(['A'])
   add(game, 50)
   assert.equal(pending(game), 0)
   for (const step of [1000, 500, 100]) add(game, step)
