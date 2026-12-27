@@ -211,13 +211,26 @@ kbd { font: 500 12px Outfit, sans-serif; border: 1px solid; padding: 1px 5px; bo
 #victory svg { margin: auto; font-size: 50px; color: #d59b23 }
 #victory h2 { font-size: 30px; font-weight: 800 }
 #victory p { font-size: 24px; margin-bottom: 12px }
-#notice:empty { display: none }
-#notice, #storage { margin-top: 25px; color: var(--gold) }
+#storage { margin-top: 25px; color: var(--gold) }
 details { margin-top: 36px; border-top: 1px solid var(--line) }
-summary { justify-content: start; padding: 21px 0; font-size: 18px; list-style: none }
+summary { justify-content: start; flex-wrap: wrap; padding: 21px 0; font-size: 18px; list-style: none }
 summary::-webkit-details-marker { display: none }
-summary svg:last-child { margin-left: auto }
-details[open] summary svg:last-child { transform: rotate(180deg) }
+summary svg:last-of-type { margin-left: auto }
+details[open] summary svg:last-of-type { transform: rotate(180deg) }
+.recap {
+  flex-basis: 100%;
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffffff0f;
+  font-size: 16px;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+.recap strong { font-size: 14px; color: var(--muted); font-weight: 600 }
+.recap:has(#notice:empty), details[open] .recap { display: none }
 #count { font-size: 14px; text-align: center; background: #ffffff16; padding: 3px 9px; border-radius: 20px }
 ol { padding: 0; margin: 0; list-style: none }
 li { display: flex; padding: 14px 0; border-top: 1px solid var(--line); gap: 6px 15px; flex-wrap: wrap }

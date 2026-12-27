@@ -76,9 +76,14 @@
       </section>
     </div>
 
-    <p id="notice" role="status"></p>
     <details>
-      <summary><svg><use href="#clock"/></svg>Historique <span id="count"></span><svg><use href="#down"/></svg></summary>
+      <summary>
+        <svg><use href="#clock"/></svg>Historique <span id="count"></span><svg><use href="#down"/></svg>
+        <span class="recap" role="status">
+          <strong>Tour précédent</strong>
+          <span id="notice"></span>
+        </span>
+      </summary>
       <ol id="history" reversed></ol>
     </details>
     <p id="storage" hidden>Stockage indisponible. Gardez cette page ouverte pour conserver la partie.</p>
