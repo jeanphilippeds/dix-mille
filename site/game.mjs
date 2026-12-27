@@ -19,7 +19,23 @@ export function newGame(names, goal = 10000, {
 }
 
 export function pending(game) {
-  return game.draft.reduce((total, points) => total + points, 0)
+  return game.draft.reduce((total, step) => total + (step.points ?? step), 0)
+}
+
+export function previousTurn(game) {
+  if (game.draft.length || winner(game)) return
+  const turn = game.turns.findLast(entry => !entry.type)
+  if (turn?.points && turn.active !== game.active && !game.players[turn.active].removed) return turn
+}
+
+export function carryOver(game) {
+  const turn = previousTurn(game)
+  // La reprise est le premier ajout du brouillon, annulable en un seul geste.
+  if (turn) game.draft.push({ from: turn.active, points: turn.points })
+}
+
+export function carried(draft) {
+  return draft[0]?.points ? draft[0] : null
 }
 
 export function winner(game) {
@@ -28,12 +44,27 @@ export function winner(game) {
 
 // Les indices servent aussi d’identifiants dans les tours déjà enregistrés.
 export function playing(game) {
-  return game.players.flatMap((player, index) => player.removed ? [] : [index])
+  return game.order ?? game.players.flatMap((player, index) => player.removed ? [] : [index])
+}
+
+export function canReorder(game) {
+  return !game.draft.length && playing(game).length > 1 &&
+    game.turns.every(turn => turn.type === 'add' || turn.type === 'remove')
+}
+
+export function setOrder(game, indices) {
+  if (!canReorder(game)) return
+  const current = playing(game)
+  if (indices.length !== current.length || new Set(indices).size !== current.length ||
+    !indices.every(index => current.includes(index))) return
+
+  game.order = [...indices]
+  game.active = indices[0]
 }
 
 function nextPlayer(game) {
   const indices = playing(game)
-  return indices.find(index => index > game.active) ?? indices[0]
+  return indices[(indices.indexOf(game.active) + 1) % indices.length]
 }
 
 // Une modification peut intervenir entre deux clics sur les boutons de points.
@@ -52,15 +83,18 @@ export function addPlayer(game, name) {
   const avatar = nextAvatar(game)
   if (avatar === undefined) return
   recordChange(game, { type: 'add', index: game.players.length })
+  game.order?.push(game.players.length)
   game.players.push({ name, score: 0, avatar })
 }
 
 export function removePlayer(game, index) {
   const indices = playing(game)
-  if (!indices.includes(index) || indices.length === 1) return
-  recordChange(game, { type: 'remove', index }, index === game.active)
-  game.players[index].removed = true
+  const position = indices.indexOf(index)
+  if (position === -1 || indices.length === 1) return
+  recordChange(game, { type: 'remove', index, position }, index === game.active)
   if (index === game.active) game.active = nextPlayer(game)
+  game.order?.splice(position, 1)
+  game.players[index].removed = true
 }
 
 export function correctScore(game, index, score) {
@@ -99,14 +133,17 @@ function previousCheckpoint(score) {
 }
 
 export function zeroPenaltyTarget(game) {
-  if (game.draft.length || zeroStreak(game, game.active) !== 2) return null
+  if ((game.draft.length && !carried(game.draft)) || zeroStreak(game, game.active) !== 2) return null
   return previousCheckpoint(game.players[game.active].score)
 }
 
-export function validate(game) {
+export function validate(game, { bust = false } = {}) {
   if (winner(game)) return
   const { active, players, draft } = game
-  const points = pending(game)
+  const carry = carried(draft)
+  if (bust && !carry) return
+  if (carry && (carry.from === active || (!bust && draft.length === 1))) return
+  const points = bust ? 0 : pending(game)
   const drops = []
 
   function drop(index, to) {
@@ -146,10 +183,12 @@ export function undo(game) {
   game.draft = turn.draft
   if (turn.type === 'add') {
     game.players.pop()
+    if (game.order) game.order = game.order.filter(index => index !== turn.index)
     return
   }
   if (turn.type === 'remove') {
     delete game.players[turn.index].removed
+    game.order?.splice(turn.position ?? turn.index, 0, turn.index)
     return
   }
   if (turn.type === 'score') {
