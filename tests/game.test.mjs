@@ -1,8 +1,29 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { add, newGame, pending, undo, validate, winner, zeroStreak } from '../site/game.mjs'
+import { add, newGame, pending, undo, validate, winner, zeroPenaltyTarget, zeroStreak } from '../site/game.mjs'
 
 const scores = game => game.players.map(player => player.score)
+
+test('l’alerte vise le joueur actif et annonce le score du troisième zéro', () => {
+  const game = newGame(['JP', 'Buy'])
+  game.players[1].score = 5000
+  for (let i = 0; i < 4; i++) {
+    assert.equal(zeroPenaltyTarget(game), null)
+    validate(game)
+  }
+  assert.equal(zeroPenaltyTarget(game), 0)
+  validate(game)
+  assert.equal(zeroPenaltyTarget(game), 2500)
+  add(game, 100)
+  assert.equal(zeroPenaltyTarget(game), null)
+  undo(game)
+  assert.equal(zeroPenaltyTarget(game), 2500)
+  validate(game)
+  assert.deepEqual(scores(game), [0, 2500])
+  assert.equal(zeroPenaltyTarget(game), null)
+  undo(game)
+  assert.equal(zeroPenaltyTarget(game), 2500)
+})
 
 test('de un à six joueurs, avec rotation', () => {
   assert.throws(() => newGame([]))
@@ -191,6 +212,7 @@ for (const goal of [5000, 10000]) {
     game.players[1].score = 2500
     const saved = JSON.parse(JSON.stringify(game))
     for (let turn = 0; turn < 6; turn++) {
+      assert.equal(zeroPenaltyTarget(saved), null)
       validate(saved)
       assert.equal(zeroStreak(saved, turn % 2), 0)
       assert.deepEqual(saved.turns.at(-1).drops, [])
