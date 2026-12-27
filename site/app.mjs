@@ -53,6 +53,10 @@ function render() {
   const champion = winner(game)
   $('#zero-rule').hidden = game.zeroPenalty === false
   $('#zero-rule-off').hidden = !$('#zero-rule').hidden
+  $('#match-rule').hidden = game.matchPenalty === false
+  $('#match-rule-off').hidden = !$('#match-rule').hidden
+  $('#hundreds-rule').hidden = !game.hundredsOnly
+  $('[data-add="50"]').hidden = !!game.hundredsOnly
   $('.goal strong').textContent = format(game.goal) + ' pts'
   $('.goal').setAttribute('aria-label', 'Objectif de ' + format(game.goal) + ' points, configurer une nouvelle partie')
   const rows = playing(game).map(index => {
@@ -133,16 +137,22 @@ function configure(mode, index) {
   $('#warning').hidden = !fresh || (!game.turns.length && !game.draft.length)
   $('#setup .primary').textContent = fresh ? 'Commencer' : editing ? 'Enregistrer' : 'Ajouter'
   $('fieldset').hidden = !fresh
-  $('.penalty-option').hidden = !fresh
+  $('#game-options').hidden = !fresh
   const options = $('#setup form').elements
   options.goal.value = String(game.goal)
-  options.zeroPenalty.checked = options.zeroPenalty.defaultChecked
+  for (const option of setup.querySelectorAll('#game-options input')) {
+    option.checked = option.defaultChecked
+  }
   $('#score-field').hidden = !editing
   options.score.disabled = !editing
   $('#remove').hidden = !editing || indices.length === 1
   if (editing) {
     const champion = winner(game)
     options.score.value = player.score
+    options.score.step = game.hundredsOnly ? 100 : 1
+    $('#score-hint').textContent = game.hundredsOnly
+      ? 'Saisissez un multiple de 100. Le tour et les points en attente sont conservés.'
+      : 'Le tour et les points en attente sont conservés.'
     options.score.max = champion && champion !== player ? game.goal - 1 : Number.MAX_SAFE_INTEGER
     options.score.onfocus = () => options.score.select()
     $('#remove').onclick = () => confirmRemoval(index)
@@ -199,7 +209,11 @@ function configure(mode, index) {
     const names = Array.from(fields.querySelectorAll('input'), input => input.value.trim() || input.placeholder)
     const previousWinner = winner(game)
     if (fresh) {
-      game = newGame(names, Number(options.goal.value), options.zeroPenalty.checked)
+      game = newGame(names, Number(options.goal.value), {
+        zeroPenalty: options.zeroPenalty.checked,
+        matchPenalty: options.matchPenalty.checked,
+        hundredsOnly: options.hundredsOnly.checked,
+      })
     } else if (editing) {
       correctScore(game, index, options.score.valueAsNumber)
       player.name = names[0]
@@ -211,7 +225,7 @@ function configure(mode, index) {
     if (!previousWinner && game.goal === 10000 && winner(game)) celebrate()
   }
   setup.showModal()
-  fields.querySelector('input').focus()
+  if (!fresh) fields.querySelector('input').focus()
 }
 
 function confirmRemoval(index) {

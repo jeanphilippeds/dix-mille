@@ -181,7 +181,8 @@ output {
   letter-spacing: -.05em;
   margin: 3px 0 18px;
 }
-.steps { display: grid; gap: 11px; grid-template-columns: repeat(3, 1fr); margin-bottom: 21px }
+.steps { display: grid; gap: 10px; grid-auto-flow: column; grid-auto-columns: 1fr; margin-bottom: 21px }
+.steps:has([data-add="50"]:not([hidden])) { grid-template-columns: .9fr 1fr 1fr 1.2fr }
 .steps button, .primary {
   border-radius: 14px;
   height: 62px;
@@ -342,22 +343,41 @@ fieldset label {
 fieldset input { position: absolute; opacity: 0; inset: 0; width: 100%; margin: 0; cursor: pointer }
 fieldset label:has(:checked) { background: var(--gold); box-shadow: 0 2px 3px #312c151c }
 fieldset label:has(:focus-visible) { outline: 3px solid #49a9ff }
-.penalty-option {
+#game-options { margin: 12px 0 0 }
+#game-options label {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin: 10px 0 -10px;
-  font-weight: 550;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+#game-options label + label { border-top: 1px solid #10392f20 }
+#game-options small { display: block; text-wrap: pretty; margin-top: 2px; font-size: 14px; font-weight: 450; color: #476058 }
+#game-options input {
+  appearance: none;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border: 2px solid #87978b;
+  border-radius: 50%;
+  background: #fffefa;
   cursor: pointer;
 }
-.penalty-option input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--ink);
-  cursor: pointer;
+#game-options input:checked {
+  border-color: var(--ink);
+  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12 5 5 10-11' fill='none' stroke='%23fff9eb' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px no-repeat;
+}
+@media (forced-colors: active) {
+  #game-options input { appearance: auto }
+}
+@media (max-width: 440px) {
+  #setup { padding: 22px 18px }
+  #setup .close { top: 11px; right: 6px }
 }
 .confetti {
   position: fixed;

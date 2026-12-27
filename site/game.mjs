@@ -1,12 +1,16 @@
-export const STEPS = [100, 500, 1000]
+export const STEPS = [50, 100, 500, 1000]
 const CHECKPOINT = 2500
 
-export function newGame(names, goal = 10000, zeroPenalty = true) {
+export function newGame(names, goal = 10000, {
+  zeroPenalty = true, matchPenalty = true, hundredsOnly = false,
+} = {}) {
   if (![5000, 10000].includes(goal)) throw new RangeError('Objectif invalide')
   if (names.length < 1 || names.length > 6) throw new RangeError('1 à 6 joueurs')
   return {
     goal,
     zeroPenalty,
+    matchPenalty,
+    hundredsOnly,
     players: names.map(name => ({ name, score: 0 })),
     active: 0,
     draft: [],
@@ -63,6 +67,7 @@ export function correctScore(game, index, score) {
   const player = game.players[index]
   if (!player || player.removed || score === player.score) return
   if (!Number.isSafeInteger(score) || score < 0) throw new RangeError('Score invalide')
+  if (game.hundredsOnly && score % 100 !== 0) throw new RangeError('Le score doit être un multiple de 100')
   const champion = winner(game)
   if (champion && champion !== player && score >= game.goal) throw new RangeError('Victoire déjà attribuée')
   recordChange(game, { type: 'score', index, from: player.score, score })
@@ -70,6 +75,7 @@ export function correctScore(game, index, score) {
 }
 
 export function add(game, points) {
+  if (game.hundredsOnly && points % 100 !== 0) return
   if (!winner(game) && STEPS.includes(points)) game.draft.push(points)
 }
 
@@ -111,11 +117,13 @@ export function validate(game) {
 
   if (points > 0) {
     players[active].score += points
-    players.forEach((player, index) => {
-      if (!player.removed && index !== active && player.score === players[active].score) {
-        drop(index, previousCheckpoint(player.score))
-      }
-    })
+    if (game.matchPenalty !== false) {
+      players.forEach((player, index) => {
+        if (!player.removed && index !== active && player.score === players[active].score) {
+          drop(index, previousCheckpoint(player.score))
+        }
+      })
+    }
   } else {
     const target = zeroPenaltyTarget(game)
     if (target !== null) drop(active, target)
