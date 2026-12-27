@@ -161,7 +161,10 @@ h2 { font-size: 24px; letter-spacing: -.5px; font-weight: 700 }
   border-radius: 50%;
   font-size: 13px;
 }
-#add-player { width: 100%; margin-top: 13px; border: 1.5px dashed #ffffff47; border-radius: 14px; height: 54px; color: #d3e6dc }
+.roster-tools { display: flex; gap: 10px }
+.roster-tools button { margin-top: 13px; border: 1.5px dashed #ffffff47; border-radius: 14px; height: 54px; color: #d3e6dc }
+#add-player { flex: 2 }
+#order { flex: 1; border-style: solid }
 .pad, dialog {
   background: var(--paper);
   color: var(--ink);
@@ -173,6 +176,16 @@ h2 { font-size: 24px; letter-spacing: -.5px; font-weight: 700 }
 .pad { text-align: center; padding-bottom: 14px }
 .pad h2 { font-size: 20px; font-weight: 500; overflow-wrap: anywhere }
 #current { font-weight: 800 }
+#carried:not(:empty) { margin-top: 6px; color: #476058; font-size: 15px; overflow-wrap: anywhere }
+#carry {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  margin: 4px 0 10px;
+  border-radius: 12px;
+  background: #e0eddf;
+  overflow-wrap: anywhere;
+}
 output {
   display: block;
   line-height: 1.3;
@@ -258,6 +271,20 @@ dialog p { margin-top: 16px; line-height: 1.5 }
 .field { gap: 10px; margin-bottom: 12px }
 .field input, #score-field input { width: 100%; min-width: 0; padding: 11px; border: 1px solid #bec7be; border-radius: 10px; background: white }
 .field .avatar, .field button { width: 40px; height: 40px; flex: none }
+#sort-hint { font-size: 14px; color: #476058 }
+#sort-hint:not([hidden]) + #names { margin-top: 12px }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.field:has(.grip:not([hidden])) { gap: 6px; border-radius: 12px }
+.field input:read-only { border: none; background: none; font-weight: 650; text-overflow: ellipsis; pointer-events: none }
+.field .grip, .field:has(input:read-only) { touch-action: none; cursor: grab; user-select: none }
+.field .grip { height: 44px; color: #557368; font-size: 18px }
+.field.dragging {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--gold), 0 6px 15px #10392f33;
+}
+.field.dragging, .field.dragging * { cursor: grabbing }
 #score-field { display: grid; gap: 7px; margin-bottom: 20px; font-weight: 650 }
 #score-field input { font-size: 20px }
 #score-field small { font-size: 14px; font-weight: 450; color: #476058 }
@@ -268,7 +295,9 @@ dialog p { margin-top: 16px; line-height: 1.5 }
 #confirm-remove { background: #a33029; color: white; border: 0 }
 #more { margin: 0 auto 15px; min-height: 40px }
 @media (hover: hover) {
-  #rules:hover, .edit:hover, #add-player:hover { color: var(--gold) }
+  #rules:hover, .edit:hover, .roster-tools button:hover { color: var(--gold) }
+  #carry:hover { background: #ffe198 }
+  .field .grip:hover { color: var(--ink) }
   #new:hover, .player:not(.active):hover { background: #ffffff18 }
   .primary:enabled:hover { background: #ffd76f }
   .steps button:hover { border-color: #c99e41; background: #fff4d4 }
@@ -303,7 +332,7 @@ dialog p { margin-top: 16px; line-height: 1.5 }
   .name { font-size: 17px }
   .score b { font-size: 22px }
   .track { height: 4px }
-  #add-player { height: 43px; margin-top: 8px; font-size: 15px }
+  .roster-tools button { height: 43px; margin-top: 8px; font-size: 15px }
   .pad { padding: 17px 17px 5px; border-radius: 18px }
   .pad h2 { font-size: 17px }
   output { margin: 0 0 10px; font-size: 54px }
@@ -316,6 +345,7 @@ dialog p { margin-top: 16px; line-height: 1.5 }
   #victory { min-height: 200px; gap: 8px }
 }
 @media (max-width: 360px) {
+  .field button { width: 36px }
   #new svg { display: none }
   #new { padding: 0 6px; font-size: 13px }
   .steps button { font-size: 16px }
