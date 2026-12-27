@@ -207,7 +207,7 @@ test('pénalité active par défaut et dans les anciennes sauvegardes', () => {
 
 for (const goal of [5000, 10000]) {
   test('sans pénalité en ' + goal + ', les zéros sont ignorés et les égalités restent actives', () => {
-    const game = newGame(['A', 'B'], goal, false)
+    const game = newGame(['A', 'B'], goal, { zeroPenalty: false })
     game.players[0].score = 3000
     game.players[1].score = 2500
     const saved = JSON.parse(JSON.stringify(game))
@@ -328,4 +328,65 @@ test('rotation du dernier au premier, remplaçant indépendant et limites de la 
   assert.deepEqual(playing(game), [5])
   validate(game)
   assert.equal(game.active, 5)
+})
+
+test('le pas de 50 est disponible par défaut et chaque ajout reste annulable', () => {
+  const game = newGame(['A', 'B'])
+  assert.equal(game.hundredsOnly, false)
+  assert.equal(game.matchPenalty, true)
+  for (const step of [1000, 500, 100, 100, 50]) add(game, step)
+  assert.equal(pending(game), 1750)
+  validate(game)
+  assert.deepEqual(scores(game), [1750, 0])
+  undo(game)
+  undo(game)
+  assert.equal(pending(game), 1700)
+})
+
+for (const goal of [5000, 10000]) {
+  for (const matchPenalty of [true, false]) {
+    test('égalité à 2 550 en ' + goal + (matchPenalty ? ' avec' : ' sans') + ' pénalité', () => {
+      const game = newGame(['A', 'B'], goal, { matchPenalty })
+      correctScore(game, 1, 2550)
+      for (const step of [1000, 1000, 500, 50]) add(game, step)
+      const restored = JSON.parse(JSON.stringify(game))
+      validate(restored)
+      assert.deepEqual(scores(restored), [2550, matchPenalty ? 2500 : 2550])
+      assert.equal(restored.turns.at(-1).drops.length, matchPenalty ? 1 : 0)
+      undo(restored)
+      assert.deepEqual(restored, game)
+    })
+  }
+}
+
+test('les multiples de 100 sont imposés sur les ajouts et les corrections', () => {
+  const game = newGame(['A'], 10000, { hundredsOnly: true })
+  add(game, 50)
+  assert.equal(pending(game), 0)
+  for (const step of [1000, 500, 100]) add(game, step)
+  add(game, 50)
+  validate(game)
+  assert.deepEqual(scores(game), [1600])
+  assert.throws(() => correctScore(game, 0, 1750), RangeError)
+  assert.deepEqual(scores(game), [1600])
+  correctScore(game, 0, 1800)
+  assert.deepEqual(scores(game), [1800])
+})
+
+test('les trois zéros restent indépendants de la règle des égalités', () => {
+  const game = newGame(['A', 'B'], 5000, { matchPenalty: false, hundredsOnly: true })
+  correctScore(game, 0, 2500)
+  correctScore(game, 1, 2500)
+  for (let i = 0; i < 5; i++) validate(game)
+  assert.deepEqual(scores(game), [0, 2500])
+})
+
+test('une ancienne sauvegarde conserve les pénalités d’égalité et accepte le +50', () => {
+  const game = newGame(['A', 'B'])
+  delete game.matchPenalty
+  delete game.hundredsOnly
+  correctScore(game, 1, 50)
+  add(game, 50)
+  validate(game)
+  assert.deepEqual(scores(game), [50, 0])
 })

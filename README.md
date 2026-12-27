@@ -8,12 +8,13 @@ La partie reste sur l’appareil, dans le stockage local du navigateur.
 ## Jouer
 
 - Ouvrez **Nouvelle partie**, choisissez 5 000 ou 10 000 points et renseignez les prénoms.
+- Le bouton **+50** est disponible par défaut. Cochez **Multiples de 100 uniquement** pour le masquer et limiter aussi les corrections de score aux multiples de 100.
 - Pour marquer 1 700 points, appuyez sur **+1 000**, **+500**, **+100**, **+100**, puis **Valider**.
 - Le tour passe au joueur suivant. Touchez un joueur pour changer la cible de la saisie ou **Passer** pour jouer un tour à zéro.
 - Touchez le crayon à côté du joueur pour modifier son nom ou son **Score total**. La correction conserve le tour, les points en attente et les séries de zéros. Elle ne modifie aucun autre score.
 - Avec le même crayon, choisissez **Supprimer le joueur** et confirmez. Ses tours restent dans l’historique. Si c’était à lui de jouer, ses points en attente sont annulés et le tour passe au suivant. Il faut garder au moins un joueur.
 - **Annuler**, **Ctrl+Z** ou **⌘Z** annule la dernière action (incrément, validation, correction de score, ajout ou suppression d’un joueur). Annuler une validation rouvre le tour et rétablit les scores.
-- Une égalité exacte fait redescendre les joueurs rattrapés au palier strictement inférieur (0, 2 500, 5 000 ou 7 500). Par exemple, à 5 000 on revient à 2 500. Aucun effet en cascade.
+- Par défaut, une égalité exacte fait redescendre les joueurs rattrapés au palier strictement inférieur (0, 2 500, 5 000 ou 7 500). Par exemple, à 5 000 on revient à 2 500. Décochez **Pénalité en cas d’égalité** pour autoriser les ex æquo.
 - Si un joueur passe trois de ses tours de suite, il redescend au palier précédent. Sa série repart à zéro après la pénalité ou dès qu’il marque des points. Les tours des autres joueurs ne changent pas sa série. Pour jouer sans cette règle, décochez **Pénalité après trois zéros consécutifs** dans **Nouvelle partie**. La case est cochée par défaut à chaque nouvelle partie.
 - Le premier joueur qui atteint ou dépasse l’objectif gagne.
 
