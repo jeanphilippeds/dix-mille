@@ -86,7 +86,7 @@ function render() {
 function dropMessage(turn) {
   return turn.drops.map(({ index, from, to }) => {
     const reason = turn.points === 0 ? 'Après trois zéros consécutifs, ' : ''
-    const result = from === 0 ? ' reste à 0 pt.' : ' redescend à ' + format(to) + ' pts.'
+    const result = from === 0 ? ' tombe à 0 pt.' : ' redescend à ' + format(to) + ' pts.'
     return reason + game.players[index].name + result
   }).join(' ')
 }
